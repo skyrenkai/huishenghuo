@@ -1,3 +1,4 @@
+import { cdnImg } from '@/lib/cdn'
 import type { Metadata } from 'next'
 import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const post = (await getPost(Number((await params).id)))?.post
   if (!post) return { title: '信息', robots: { index: false } }
   const desc = [formatPrice(post.price), cityName(post.city), post.body.slice(0, 80)].filter(Boolean).join(' ')
-  const image = post.images?.[0]?.url
+  const image = cdnImg(post.images?.[0]?.url)
   return {
     title: post.title,
     description: desc,

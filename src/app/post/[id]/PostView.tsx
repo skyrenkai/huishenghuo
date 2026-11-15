@@ -1,3 +1,4 @@
+import { cdnImg, cdnHtml } from '@/lib/cdn'
 import Link from '@/components/Link'
 import { Suspense } from 'react'
 import { getCategory, cityName, catHref } from '@/lib/categories'
@@ -32,7 +33,7 @@ export default function PostView({ bundle }: { bundle: Bundle }) {
       }
     : null
   // 本地新闻的图文内容：服务器端过滤后再显示，防止有害代码
-  const richHtml = getCategory(post.category)?.rich && post.body_html ? sanitizeNewsHtml(post.body_html) : ''
+  const richHtml = getCategory(post.category)?.rich && post.body_html ? cdnHtml(sanitizeNewsHtml(post.body_html)) : ''
   const cat = getCategory(post.category)
   const extras = [...(cat?.fields ?? []), ...(cat?.contactFields ?? [])]
     .map((f) => ({ label: f.label, value: post.extra?.[f.key], suffix: f.suffix, wide: f.wide }))
@@ -41,7 +42,7 @@ export default function PostView({ bundle }: { bundle: Bundle }) {
   return (
     <article className="md:px-4 md:pt-4">
       <ViewPing id={post.id} />
-      <WechatShareImage src={post.images[0]?.url ?? (cat ? `/og/${post.category}.png` : '/og.png')} />
+      <WechatShareImage src={cdnImg(post.images[0]?.url) ?? (cat ? `/og/${post.category}.png` : '/og.png')} />
 
       {post.is_approved === false && !post.is_hidden && (
         <p className="bg-[#fff4dc] px-4 py-2 text-sm text-[#8a5a00]">

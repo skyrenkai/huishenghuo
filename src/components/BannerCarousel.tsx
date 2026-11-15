@@ -1,5 +1,6 @@
 'use client'
 
+import { cdnImg } from '@/lib/cdn'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type Banner = { id: number; image_url: string; link_url: string | null; title: string | null }
@@ -56,7 +57,7 @@ export default function BannerCarousel({ banners }: { banners: Banner[] }) {
           const img = (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={b.image_url}
+              src={cdnImg(b.image_url)}
               alt={b.title ?? ''}
               className="h-full w-full object-cover"
               loading={i === 0 ? 'eager' : 'lazy'}

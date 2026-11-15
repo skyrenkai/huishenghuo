@@ -1,3 +1,4 @@
+import { cdnImg } from '@/lib/cdn'
 import Link from '@/components/Link'
 import { getCategory, cityName, SINGLE_CITY } from '@/lib/categories'
 import { formatPrice, timeAgo } from '@/lib/format'
@@ -21,7 +22,7 @@ export default function PostRow({ post, hidden }: { post: PostListItem; hidden?:
       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-paper">
         {thumb ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" loading="lazy" className={`h-full w-full object-cover ${done ? 'opacity-50' : ''}`} />
+          <img src={cdnImg(thumb)} alt="" loading="lazy" className={`h-full w-full object-cover ${done ? 'opacity-50' : ''}`} />
         ) : (
           <span
             className="flex h-full w-full items-center justify-center text-3xl font-bold text-white"

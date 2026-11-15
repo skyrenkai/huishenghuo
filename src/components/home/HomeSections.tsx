@@ -1,3 +1,4 @@
+import { cdnImg } from '@/lib/cdn'
 import Link from '@/components/Link'
 import { getCategory, catHref } from '@/lib/categories'
 import { formatPrice, timeAgo } from '@/lib/format'
@@ -67,7 +68,7 @@ function FunSection({ posts }: { posts: PostListItem[] }) {
               <div className="aspect-[4/3] overflow-hidden rounded-lg bg-paper">
                 {p.images?.[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.images[0].thumb} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
+                  <img src={cdnImg(p.images[0].thumb)} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
                 ) : (
                   <Glyph code="fun" />
                 )}
@@ -98,7 +99,7 @@ function NewsSection({ posts }: { posts: PostListItem[] }) {
             <div className="aspect-[16/9] overflow-hidden rounded-lg bg-paper">
               {head.images?.[0] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={head.images[0].url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <img src={cdnImg(head.images[0].url)} alt="" loading="lazy" className="h-full w-full object-cover" />
               ) : (
                 <Glyph code="news" />
               )}

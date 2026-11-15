@@ -1,5 +1,6 @@
 'use client'
 
+import { cdnImg } from '@/lib/cdn'
 import { useRef, useState } from 'react'
 import type { PostImage } from '@/lib/types'
 
@@ -37,7 +38,7 @@ export default function Gallery({ images }: { images: PostImage[] }) {
               aria-label={`查看第 ${i + 1} 张大图`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.url} alt="" className="h-full w-full object-contain" loading={i === 0 ? 'eager' : 'lazy'} />
+              <img src={cdnImg(img.url)} alt="" className="h-full w-full object-contain" loading={i === 0 ? 'eager' : 'lazy'} />
             </button>
           ))}
         </div>
@@ -78,7 +79,7 @@ export default function Gallery({ images }: { images: PostImage[] }) {
               className={`h-14 w-14 shrink-0 overflow-hidden rounded-md border-2 ${i === index ? 'border-seal' : 'border-transparent opacity-70 hover:opacity-100'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.thumb || img.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img src={cdnImg(img.thumb || img.url)} alt="" className="h-full w-full object-cover" loading="lazy" />
             </button>
           ))}
         </div>
@@ -92,7 +93,7 @@ export default function Gallery({ images }: { images: PostImage[] }) {
           onClick={() => setZoom(null)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={images[zoom].url} alt="" className="max-h-full max-w-full object-contain" />
+          <img src={cdnImg(images[zoom].url)} alt="" className="max-h-full max-w-full object-contain" />
           {images.length > 1 && (
             <>
               <button
