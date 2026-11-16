@@ -108,7 +108,7 @@ function NewsSection({ posts }: { posts: PostListItem[] }) {
               {isPinned(head.pinned_until) && <Pin />}
               {head.title}
             </p>
-            <p className="mt-0.5 text-xs text-mute">{timeAgo(head.created_at)}</p>
+            <p className="mt-0.5 text-xs text-mute">{timeAgo(head.bumped_at)}</p>
           </Link>
           <ul className="divide-y divide-line">
             {rest.slice(0, 4).map((p) => (
@@ -119,7 +119,7 @@ function NewsSection({ posts }: { posts: PostListItem[] }) {
                     {isPinned(p.pinned_until) && <Pin />}
                     {p.title}
                   </span>
-                  <span className="shrink-0 text-xs text-mute">{timeAgo(p.created_at)}</span>
+                  <span className="shrink-0 text-xs text-mute">{timeAgo(p.bumped_at)}</span>
                 </Link>
               </li>
             ))}
