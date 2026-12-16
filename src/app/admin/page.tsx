@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/session'
 import { timeAgo } from '@/lib/format'
-import { getCategory, cityName } from '@/lib/categories'
+import { CATEGORIES, getCategory, cityName } from '@/lib/categories'
 import { AdminButton } from './AdminButton'
 import BannerManager, { type AdminBanner } from './BannerManager'
 import ViewStats from './ViewStats'
@@ -15,7 +15,7 @@ import { formatDate, isPinned } from '@/lib/pin'
 
 export const metadata: Metadata = { title: '管理后台' }
 
-type SP = Promise<{ tab?: string; q?: string; days?: string }>
+type SP = Promise<{ tab?: string; q?: string; days?: string; cat?: string }>
 
 type ReportRow = {
   id: number
@@ -39,6 +39,9 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
   const tab = TABS.includes(sp.tab || '') ? sp.tab! : 'pending'
   const days = [7, 30, 90].includes(Number(sp.days)) ? Number(sp.days) : 30
   const q = (sp.q || '').trim()
+  // 帖子管理：只看某个板块（空 = 全部）
+  const cat = getCategory(sp.cat)?.code ?? ''
+  const postsHref = (c: string) => `/admin?${new URLSearchParams({ tab: 'posts', ...(c && { cat: c }), ...(q && { q }) })}`
   const supabase = await createClient()
 
   const [{ count: userCount }, { count: postCount }, { count: reportCount }, { count: pendingCount }] = await Promise.all([
@@ -79,6 +82,7 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
       .order('created_at', { ascending: false })
       .limit(100)
     if (q) query = query.ilike('title', `%${q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`)
+    if (cat) query = query.eq('category', cat)
     const { data } = await query
     posts = (data ?? []) as unknown as PostRowA[]
   } else if (tab === 'banners') {
@@ -121,10 +125,20 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
         {tab === 'banners' && <BannerManager userId={me.id} banners={banners} />}
         {tab === 'stats' && <ViewStats days={days} />}
 
+        {tab === 'posts' && (
+          <nav aria-label="按板块筛选" className="flex flex-wrap gap-2 border-b border-line px-4 py-3">
+            <Chip href={postsHref('')} active={!cat}>全部</Chip>
+            {CATEGORIES.map((c) => (
+              <Chip key={c.code} href={postsHref(c.code)} active={cat === c.code}>{c.name}</Chip>
+            ))}
+          </nav>
+        )}
+
         {(tab === 'posts' || tab === 'users') && (
           <form className="flex gap-2 border-b border-line px-4 py-2">
             <input type="hidden" name="tab" value={tab} />
-            <input name="q" defaultValue={q} placeholder={tab === 'posts' ? '搜索标题' : '搜索昵称或邮箱'} className="h-9 flex-1 rounded-lg bg-paper px-3 text-base outline-none" />
+            {tab === 'posts' && cat && <input type="hidden" name="cat" value={cat} />}
+            <input name="q" defaultValue={q} placeholder={tab === 'posts' ? (cat ? `在${getCategory(cat)?.name}里搜索标题` : '搜索标题') : '搜索昵称或邮箱'} className="h-9 flex-1 rounded-lg bg-paper px-3 text-base outline-none" />
             <button className="rounded-lg bg-ink px-3 text-sm text-white">搜索</button>
           </form>
         )}
@@ -213,7 +227,7 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
                         {p.title}
                       </Link>
                       <p className="text-xs text-mute">
-                        {getCategory(p.category)?.name}，{cityName(p.city)}，<Link href={`/admin/users/${p.author_id}`} className="text-seal">{p.author?.name ?? '用户'}</Link>，{timeAgo(p.created_at)}
+                        <a href={postsHref(p.category)} className="text-seal" title="管理同板块帖子">{getCategory(p.category)?.name}</a>，{cityName(p.city)}，<Link href={`/admin/users/${p.author_id}`} className="text-seal">{p.author?.name ?? '用户'}</Link>，{timeAgo(p.created_at)}
                       </p>
                     </div>
                     <PinControl postId={p.id} pinnedUntil={p.pinned_until} />
@@ -271,6 +285,20 @@ function Tab({ href, active, children }: { href: string; active: boolean; childr
       {children}
       {active && <span className="absolute inset-x-1 bottom-0 h-[3px] rounded-full bg-seal" />}
     </Link>
+  )
+}
+
+// 板块筛选用普通 <a> 整页打开，不用 Link：
+// 1. 换板块时勾选一定会清空，不会误删已经看不到的帖子；2. 同一页面只换参数时，Link 偶尔点了不刷新
+function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      aria-current={active ? 'true' : undefined}
+      className={`rounded-full px-3 py-1 text-sm ${active ? 'bg-ink text-white' : 'bg-paper text-ink-soft hover:text-seal'}`}
+    >
+      {children}
+    </a>
   )
 }
 
