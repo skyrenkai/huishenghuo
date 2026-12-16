@@ -32,7 +32,9 @@ function Card({ code, children, chips = true }: { code: string; children: React.
   return (
     <section className="flex flex-col bg-white md:rounded-xl md:border md:border-line">
       <header className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <span className="text-[22px] leading-none" aria-hidden>{cat.icon}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg text-sm font-bold text-white" style={{ background: cat.color }} aria-hidden>
+          {cat.glyph}
+        </span>
         <h2 className="text-[17px] font-bold">{cat.name}</h2>
         <Link href={`/c/${code}`} className="ml-auto flex items-center gap-0.5 text-sm text-seal">
           更多

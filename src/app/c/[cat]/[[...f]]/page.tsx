@@ -63,7 +63,13 @@ export default async function CategoryPage({ params }: { params: Params }) {
       {f.length === 0 && <OldLinkRedirect cat={cat} />}
       <div className="bg-white px-4 pt-4 md:mt-4 md:rounded-t-xl md:border md:border-b-0 md:border-line">
         <div className="flex items-center gap-3">
-          <span className="text-[34px] leading-none" aria-hidden>{category.icon}</span>
+          <span
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-lg font-bold text-white"
+            style={{ background: category.color }}
+            aria-hidden
+          >
+            {category.glyph}
+          </span>
           <div>
             <h1 className="text-lg font-bold">{category.name}</h1>
             <p className="text-xs text-mute">{city ? cityName(city) : '全部城市'}</p>

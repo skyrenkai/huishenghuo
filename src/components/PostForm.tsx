@@ -68,7 +68,9 @@ export default function PostForm({ userId, isAdmin, defaultCity, defaultCategory
               }}
               className="flex items-center gap-3 rounded-xl border border-line p-3 text-left hover:border-seal"
             >
-              <span className="text-[32px] leading-none" aria-hidden>{c.icon}</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white" style={{ background: c.color }} aria-hidden>
+                {c.glyph}
+              </span>
               <span>
                 <span className="block font-medium">{c.name}</span>
                 <span className="block text-xs text-mute">{c.subs.slice(0, 3).join('、')}</span>
@@ -244,7 +246,9 @@ export default function PostForm({ userId, isAdmin, defaultCity, defaultCategory
     <form onSubmit={submit} className="space-y-2 md:mt-4 md:space-y-4">
       <section className="bg-white px-4 py-4 md:rounded-xl md:border md:border-line">
         <div className="flex items-center gap-3">
-          <span className="text-[22px] leading-none" aria-hidden>{cat.icon}</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold text-white" style={{ background: cat.color }} aria-hidden>
+            {cat.glyph}
+          </span>
           <h1 className="text-lg font-bold">
             {editing ? '编辑' : '发布'}
             {cat.name}

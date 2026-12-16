@@ -13,9 +13,9 @@ export type FieldDef = {
 export type Category = {
   code: string
   name: string
-  icon: string // 分类图标（emoji），用在首页分类、板块标题等处
-  glyph: string // 帖子没有图片时，缩略图上的单个汉字
-  color: string // 缩略图底色、分类标签颜色
+  icon: string // 首页顶部分类入口的彩色图标（emoji）
+  glyph: string // 板块标题、缩略图上的单个汉字
+  color: string // 汉字方块底色、分类标签颜色
   subs: string[] // 子类
   fields: FieldDef[] // 该分类专属字段
   priceLabel?: string // 价格框的名字；没有就不显示价格框
