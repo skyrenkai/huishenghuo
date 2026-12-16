@@ -13,8 +13,9 @@ export type FieldDef = {
 export type Category = {
   code: string
   name: string
-  glyph: string // 分类图标上的单个汉字
-  color: string // 图标底色
+  icon: string // 分类图标（emoji），用在首页分类、板块标题等处
+  glyph: string // 帖子没有图片时，缩略图上的单个汉字
+  color: string // 缩略图底色、分类标签颜色
   subs: string[] // 子类
   fields: FieldDef[] // 该分类专属字段
   priceLabel?: string // 价格框的名字；没有就不显示价格框
@@ -32,6 +33,7 @@ export const CATEGORIES: Category[] = [
     code: 'house',
     name: '房屋租售',
     glyph: '房',
+    icon: '🏠',
     color: '#c8322a',
     subs: ['房屋出租', '房屋求租', '房屋出售', '房屋求购'],
     priceLabel: '租金 / 售价',
@@ -41,6 +43,7 @@ export const CATEGORIES: Category[] = [
     code: 'job',
     name: '求职招聘',
     glyph: '职',
+    icon: '💼',
     color: '#2f5d9e',
     subs: ['招聘', '求职'],
     priceLabel: '薪资',
@@ -54,6 +57,7 @@ export const CATEGORIES: Category[] = [
     code: 'used',
     name: '二手闲置',
     glyph: '闲',
+    icon: '📦',
     color: '#13795b',
     subs: ['出售', '求购', '免费送'],
     priceLabel: '价格',
@@ -66,6 +70,7 @@ export const CATEGORIES: Category[] = [
     code: 'car',
     name: '汽车买卖',
     glyph: '车',
+    icon: '🚗',
     color: '#4a5563',
     subs: ['出售', '求购', '租车'],
     priceLabel: '价格',
@@ -80,6 +85,7 @@ export const CATEGORIES: Category[] = [
     code: 'ride',
     name: '顺风车',
     glyph: '拼',
+    icon: '🚙',
     color: '#d0832a',
     subs: ['车找人', '人找车', '机场接送'],
     priceLabel: '费用',
@@ -94,6 +100,7 @@ export const CATEGORIES: Category[] = [
     code: 'biz',
     name: '生意转让',
     glyph: '店',
+    icon: '🏪',
     color: '#7a4b9e',
     subs: ['店铺转让', '求购店铺', '寻找合伙'],
     priceLabel: '转让价',
@@ -106,6 +113,7 @@ export const CATEGORIES: Category[] = [
     code: 'service',
     name: '本地服务',
     glyph: '服',
+    icon: '🧰',
     color: '#0f6e8a',
     subs: ['装修维修', '搬家', '家政保洁', '接送机', '美容美发', '法律财税', '教育培训', '保险', '会计', '地产中介', '贷款', '医生', '牙医', '休闲运动', '其他'],
     // 本地服务的发布顺序：标题、服务范围、图文内容（可粘贴文章和图片）、地址、电话、微信、邮箱、联系人（不填收费）
@@ -123,6 +131,7 @@ export const CATEGORIES: Category[] = [
     code: 'help',
     name: '打听求助',
     glyph: '问',
+    icon: '💡',
     color: '#b5591f',
     subs: ['打听', '求推荐', '求助'],
     fields: [],
@@ -131,6 +140,7 @@ export const CATEGORIES: Category[] = [
     code: 'social',
     name: '交友活动',
     glyph: '友',
+    icon: '🤝',
     color: '#c24d7c',
     subs: ['同城活动', '找搭子', '征婚交友'],
     fields: [{ key: 'when', label: '时间', type: 'text' }],
@@ -139,6 +149,7 @@ export const CATEGORIES: Category[] = [
     code: 'deal',
     name: '优惠信息',
     glyph: '惠',
+    icon: '🏷️',
     color: '#a42720',
     subs: ['餐馆优惠', '超市特价', '其他'],
     fields: [{ key: 'until', label: '截止日期', type: 'text' }],
@@ -149,6 +160,7 @@ export const CATEGORIES: Category[] = [
     code: 'fun',
     name: '吃喝玩乐',
     glyph: '玩',
+    icon: '🍜',
     color: '#e76f51',
     subs: ['美食', '游玩', '活动', '其他'],
     fields: [],
@@ -160,6 +172,7 @@ export const CATEGORIES: Category[] = [
     code: 'news',
     name: '本地新闻',
     glyph: '讯',
+    icon: '📰',
     color: '#1d2530',
     subs: ['社区新闻', '公告'],
     fields: [],
