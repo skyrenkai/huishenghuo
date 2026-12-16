@@ -1,7 +1,7 @@
 import { cdnImg } from '@/lib/cdn'
 import Link from '@/components/Link'
 import { getCategory, catHref } from '@/lib/categories'
-import { formatPrice, timeAgo } from '@/lib/format'
+import { formatPrice, isNegotiable, timeAgo } from '@/lib/format'
 import type { PostListItem } from '@/lib/types'
 import { isPinned } from '@/lib/pin'
 
@@ -10,9 +10,9 @@ import { isPinned } from '@/lib/pin'
 export type SectionData = { code: string; posts: PostListItem[] }
 
 export default function HomeSections({ sections }: { sections: SectionData[] }) {
-  // 电脑上左右两列，每排两个板块：吃喝玩乐 | 本地新闻，招聘 | 房屋，二手 | 汽车……；手机上一个接一个
+  // 宽屏每排三个板块，平板每排两个（最后一个占满一排），手机上一个接一个
   return (
-    <div className="grid gap-2 md:grid-cols-2 md:gap-4">
+    <div className="grid gap-2 md:grid-cols-2 md:gap-4 md:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-3">
       {sections.map((s) =>
         s.code === 'fun' ? (
           <FunSection key={s.code} posts={s.posts} />
@@ -147,7 +147,14 @@ function ListSection({ code, posts }: { code: string; posts: PostListItem[] }) {
                   <span className="shrink-0 rounded bg-paper px-1.5 py-0.5 text-[11px] text-ink-soft">{p.subcategory}</span>
                 )}
                 <span className="line-clamp-1 flex-1 text-[15px]">{p.title}</span>
-                {p.price && <span className="shrink-0 text-sm font-semibold text-price">{formatPrice(p.price)}</span>}
+                <span className="flex max-w-[45%] shrink-0 flex-col items-end leading-tight">
+                  {p.price && (
+                    <span className={`max-w-full truncate text-sm ${isNegotiable(p.price) ? 'text-mute' : 'font-semibold text-price'}`}>
+                      {formatPrice(p.price)}
+                    </span>
+                  )}
+                  <span className="text-[11px] text-mute">{timeAgo(p.bumped_at)}</span>
+                </span>
               </Link>
             </li>
           ))}

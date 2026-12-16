@@ -21,11 +21,20 @@ export default async function HomePage() {
     data = { banners: [], sections: SECTIONS.map((code) => ({ code, posts: [] })) }
   }
 
+  const hasBanner = data.banners.length > 0
+
   return (
-    <div className="md:px-4">
+    <div className="page-wide md:px-4">
       <WechatShareImage src="/og.png" />
-      <BannerCarousel banners={data.banners} />
-      <CategoryGrid />
+      {/* 宽屏：广告占左边两列，分类图标占右边一列；没有广告时分类图标占满一行 */}
+      <div className={hasBanner ? 'lg:grid lg:grid-cols-3 lg:gap-4' : ''}>
+        {hasBanner && (
+          <div className="min-w-0 lg:col-span-2">
+            <BannerCarousel banners={data.banners} />
+          </div>
+        )}
+        <CategoryGrid side={hasBanner} />
+      </div>
       <div className="mt-2 md:mt-4">
         <HomeSections sections={data.sections} />
       </div>

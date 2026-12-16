@@ -58,7 +58,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
     catHref(cat, { sub: o.sub ?? sub, sort: o.sort ?? sort, page: o.page ?? page })
 
   return (
-    <div className="md:px-4">
+    <div className="page-wide md:px-4">
       <WechatShareImage src={`/og/${category.code}.png`} />
       {f.length === 0 && <OldLinkRedirect cat={cat} />}
       <div className="bg-white px-4 pt-4 md:mt-4 md:rounded-t-xl md:border md:border-b-0 md:border-line">

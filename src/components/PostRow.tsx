@@ -1,7 +1,7 @@
 import { cdnImg } from '@/lib/cdn'
 import Link from '@/components/Link'
 import { getCategory, cityName, SINGLE_CITY } from '@/lib/categories'
-import { formatPrice, timeAgo } from '@/lib/format'
+import { formatPrice, isNegotiable, timeAgo } from '@/lib/format'
 import { isPinned } from '@/lib/pin'
 import type { PostListItem } from '@/lib/types'
 
@@ -52,7 +52,9 @@ export default function PostRow({ post, hidden }: { post: PostListItem; hidden?:
             {post.comment_count > 0 && <span>{post.comment_count} 评论</span>}
           </p>
           {post.price && (
-            <span className="shrink-0 text-[15px] font-semibold text-price">{formatPrice(post.price)}</span>
+            <span className={`shrink-0 text-[15px] ${isNegotiable(post.price) ? 'text-mute' : 'font-semibold text-price'}`}>
+              {formatPrice(post.price)}
+            </span>
           )}
         </div>
       </div>

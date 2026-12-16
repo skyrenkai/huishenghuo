@@ -39,9 +39,12 @@ export default function Feed({ posts, hasMore, page, pageHref, emptyText, emptyA
   return (
     <>
       <div className="overflow-hidden bg-white md:rounded-xl md:border md:border-line">
-        {posts.map((p) => (
-          <PostRow key={p.id} post={p} />
-        ))}
+        {/* 宽屏每排两条；-mb-px 让最后一排的分隔线不和外框重叠 */}
+        <div className="lg:-mb-px lg:grid lg:grid-cols-2 lg:[&>*:nth-child(odd)]:border-r">
+          {posts.map((p) => (
+            <PostRow key={p.id} post={p} />
+          ))}
+        </div>
       </div>
       {(page > 1 || hasMore) && (
         <div className="flex justify-center gap-3 py-5 text-sm">

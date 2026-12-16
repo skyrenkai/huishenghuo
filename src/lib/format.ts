@@ -17,6 +17,11 @@ export function formatPrice(price?: string | null): string {
   return p
 }
 
+// “面议”“电议”这类没有具体数字的价格：列表里用灰色，让真正的价格更显眼
+export function isNegotiable(price: string): boolean {
+  return /^(面|电|電|私)(议|議|聊|谈|談)$/.test(price.trim())
+}
+
 // 帖子页对外显示的浏览次数 = 实际次数 × 这个倍数（改成 1 就恢复真实数字）
 // 只影响帖子页上显示的数字；数据库和管理后台"数据"页都是真实数字
 export const VIEW_DISPLAY_MULTIPLIER = 3

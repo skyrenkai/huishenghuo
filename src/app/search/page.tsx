@@ -16,7 +16,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   const result = q ? await fetchFeed({ q, city, page }) : null
 
   return (
-    <div className="md:px-4">
+    <div className="page-wide md:px-4">
       <form action="/search" className="flex gap-2 bg-white px-4 py-3 md:mt-4 md:rounded-xl md:border md:border-line">
         <input
           name="q"

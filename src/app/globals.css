@@ -29,6 +29,12 @@ body {
   line-height: 1.6;
 }
 
+/* 电脑宽屏：首页、板块列表、搜索页（最外层带 page-wide）放宽到 1200px；
+   帖子正文、发布表单等页面仍是 768px，一行字太长不好读 */
+main:has(> .page-wide) {
+  max-width: 1200px;
+}
+
 /* 键盘操作时清晰的焦点框 */
 :focus-visible {
   outline: 2px solid var(--color-seal);

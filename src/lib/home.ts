@@ -4,9 +4,9 @@ import { LIST_CACHE_SECONDS } from '@/lib/feed'
 import { POST_LIST_FIELDS, type PostListItem } from '@/lib/types'
 import type { Banner } from '@/components/BannerCarousel'
 
-// 首页板块顺序（电脑上每排两个）：求职招聘|房屋租售，吃喝玩乐|本地新闻，本地服务|二手闲置，生意转让|优惠信息
-// 其他板块（汽车、顺风车等）从上面的分类图标进入
-export const SECTIONS = ['job', 'house', 'fun', 'news', 'service', 'used', 'biz', 'deal']
+// 首页板块顺序（宽屏每排三个）：求职招聘|房屋租售|吃喝玩乐，本地新闻|本地服务|二手闲置，生意转让|优惠信息|汽车买卖
+// 其他板块（顺风车、打听求助等）从上面的分类图标进入
+export const SECTIONS = ['job', 'house', 'fun', 'news', 'service', 'used', 'biz', 'deal', 'car']
 // 每个板块显示几条：求职招聘、房屋租售多显示一些，其他 5 条
 const PER_SECTION = 5
 const SECTION_COUNT: Record<string, number> = { job: 8, house: 8 }
@@ -84,6 +84,6 @@ export const getHomeData = unstable_cache(
       }),
     }
   },
-  ['home-v1'],
+  ['home-v2'],
   { revalidate: LIST_CACHE_SECONDS, tags: ['posts', 'banners'] }
 )
