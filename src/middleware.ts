@@ -9,6 +9,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // 登录令牌离过期还早（超过 10 分钟）就直接放行，不用连 Supabase。
+  // 以前登录用户每打开一页都要先等这一步，所以登录后打开网站会慢一下。
+  if (sessionStillFresh(request)) {
+    return NextResponse.next()
+  }
+
   let response = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -33,6 +39,30 @@ export async function middleware(request: NextRequest) {
   // getClaims 在本地校验登录令牌，过期时自动刷新，比 getUser 少一次网络请求
   await supabase.auth.getClaims()
   return response
+}
+
+// 从登录 cookie（sb-xxx-auth-token，可能被拆成 .0 .1 几段）里读出过期时间，只在本地解析，不联网
+function sessionStillFresh(request: NextRequest): boolean {
+  try {
+    const parts = request.cookies
+      .getAll()
+      .filter((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name))
+      .sort((a, b) => {
+        const n = (x: string) => Number(x.match(/\.(\d+)$/)?.[1] ?? -1)
+        return n(a.name) - n(b.name)
+      })
+    if (!parts.length) return false
+    let raw = parts.map((c) => c.value).join('')
+    if (raw.startsWith('base64-')) {
+      const b64 = raw.slice(7).replace(/-/g, '+').replace(/_/g, '/')
+      raw = new TextDecoder().decode(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)))
+    }
+    const session = JSON.parse(raw) as { expires_at?: number; access_token?: string }
+    if (!session.access_token || !session.expires_at) return false
+    return session.expires_at - Date.now() / 1000 > 600
+  } catch {
+    return false // 看不懂就按原来的方式刷新
+  }
 }
 
 export const config = {
