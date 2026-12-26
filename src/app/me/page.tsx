@@ -2,9 +2,8 @@ import Link from '@/components/Link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
-import { getCurrentUser } from '@/lib/session'
 import { displayEmail } from '@/lib/wechat'
-import { POST_LIST_FIELDS, type PostListItem } from '@/lib/types'
+import { POST_LIST_FIELDS, type PostListItem, type Profile } from '@/lib/types'
 import Avatar from '@/components/Avatar'
 import PostRow from '@/components/PostRow'
 import ProfileEditor from './ProfileEditor'
@@ -15,19 +14,24 @@ export const metadata: Metadata = { title: '我的' }
 type SP = Promise<{ tab?: string }>
 
 export default async function MePage({ searchParams }: { searchParams: SP }) {
-  const user = await getCurrentUser()
-  if (!user) redirect('/login?next=/me')
-  const profile = user.profile
   const tab = (await searchParams).tab === 'done' ? 'done' : 'active'
-
   const supabase = await createClient()
-  const { data } = await supabase
-    .from('posts')
-    .select(`${POST_LIST_FIELDS}, is_hidden`)
-    .eq('author_id', user.id)
-    .eq('status', tab)
-    .order('created_at', { ascending: false })
-    .limit(100)
+  // 先确认登录（本地校验），然后"个人资料"和"我发布的"两个查询同时发出，少等一轮
+  const { data: auth } = await supabase.auth.getClaims()
+  const uid = auth?.claims?.sub
+  if (!uid) redirect('/login?next=/me')
+  const [{ data: profileData }, { data }] = await Promise.all([
+    supabase.rpc('my_profile').maybeSingle(),
+    supabase
+      .from('posts')
+      .select(`${POST_LIST_FIELDS}, is_hidden`)
+      .eq('author_id', uid)
+      .eq('status', tab)
+      .order('created_at', { ascending: false })
+      .limit(100),
+  ])
+  const user = { id: uid, email: (auth?.claims?.email as string | undefined) ?? null }
+  const profile = (profileData as Profile | null) ?? null
   const posts = (data ?? []) as (PostListItem & { is_hidden: boolean })[]
 
   return (
