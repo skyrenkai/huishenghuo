@@ -88,34 +88,52 @@ export const getHomeData = unstable_cache(
   { revalidate: LIST_CACHE_SECONDS, tags: ['posts', 'banners'] }
 )
 
-// 首页"本周超市特价"卡片：优惠信息板块里最新一条"超市特价"
+// 首页"本周特价"卡片：
+// 第一行：优惠信息里最新一条"超市特价"（不含 Costco）
+// 第二行：最新一条 Costco 特价（优惠信息里标题带 Costco 的；还没有的话用第 54 号帖子）
 export type WeeklyDeal = { id: number; title: string; snippet: string; thumb: string | null; bumped_at: string }
+export type WeeklyDeals = { grocery: WeeklyDeal | null; costco: WeeklyDeal | null }
 
-export const getWeeklyDeal = unstable_cache(
-  async (city: string): Promise<WeeklyDeal | null> => {
-    let q = createPublicClient()
-      .from('posts')
-      .select('id, title, body, images, bumped_at')
-      .eq('category', 'deal')
-      .eq('subcategory', '超市特价')
-      .eq('is_hidden', false)
-      .eq('is_approved', true)
-      .order('bumped_at', { ascending: false })
-      .limit(1)
-    if (city) q = q.eq('city', city)
-    const { data, error } = await q
-    if (error) throw new Error(error.message)
-    const p = data?.[0]
-    if (!p) return null
-    const imgs = (p.images ?? []) as { thumb?: string; url?: string }[]
-    return {
-      id: p.id,
-      title: p.title,
-      snippet: String(p.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
-      thumb: imgs[0]?.thumb ?? imgs[0]?.url ?? null,
-      bumped_at: p.bumped_at,
+type DealRow = { id: number; title: string; body: string | null; images: unknown; bumped_at: string }
+
+function toDeal(p: DealRow | undefined): WeeklyDeal | null {
+  if (!p) return null
+  const imgs = (p.images ?? []) as { thumb?: string; url?: string }[]
+  return {
+    id: p.id,
+    title: p.title,
+    snippet: String(p.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
+    thumb: imgs[0]?.thumb ?? imgs[0]?.url ?? null,
+    bumped_at: p.bumped_at,
+  }
+}
+
+const COSTCO_FALLBACK_ID = 54
+
+export const getWeeklyDeals = unstable_cache(
+  async (city: string): Promise<WeeklyDeals> => {
+    const supabase = createPublicClient()
+    const base = () => {
+      let q = supabase
+        .from('posts')
+        .select('id, title, body, images, bumped_at')
+        .eq('is_hidden', false)
+        .eq('is_approved', true)
+        .order('bumped_at', { ascending: false })
+        .limit(1)
+      if (city) q = q.eq('city', city)
+      return q
     }
+    const [g, c] = await Promise.all([
+      base().eq('category', 'deal').eq('subcategory', '超市特价').not('title', 'ilike', '%costco%').not('title', 'ilike', '%开市客%'),
+      base().or(
+        `and(category.eq.deal,title.ilike.%costco%),and(category.eq.deal,title.ilike.%开市客%),id.eq.${COSTCO_FALLBACK_ID}`
+      ),
+    ])
+    if (g.error) throw new Error(g.error.message)
+    if (c.error) throw new Error(c.error.message)
+    return { grocery: toDeal(g.data?.[0] as DealRow), costco: toDeal(c.data?.[0] as DealRow) }
   },
-  ['weekly-deal-v1'],
+  ['weekly-deals-v2'],
   { revalidate: LIST_CACHE_SECONDS, tags: ['posts'] }
 )
