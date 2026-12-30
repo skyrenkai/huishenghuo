@@ -99,7 +99,7 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
   }
 
   return (
-    <div className="space-y-2 md:space-y-4 md:px-4 md:pt-4">
+    <div className="page-wide space-y-2 md:space-y-4 md:px-4 md:pt-4">
       <section className="bg-white px-4 py-4 md:rounded-xl md:border md:border-line">
         <h1 className="text-lg font-bold">管理后台</h1>
         <dl className="mt-3 grid grid-cols-4 text-center">

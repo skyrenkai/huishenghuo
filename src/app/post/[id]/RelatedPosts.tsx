@@ -39,7 +39,7 @@ export default async function RelatedPosts({ postId, category, city }: { postId:
   if (posts.length === 0) return null
 
   return (
-    <section className="mt-2 bg-white md:mt-4 md:overflow-hidden md:rounded-xl md:border md:border-line">
+    <section className="mt-2 bg-white md:mt-4 lg:mt-0 md:overflow-hidden md:rounded-xl md:border md:border-line">
       <header className="flex items-center gap-2 border-b border-line px-4 py-3">
         <span className="flex h-7 w-7 items-center justify-center rounded-lg text-sm font-bold text-white" style={{ background: cat.color }} aria-hidden>
           {cat.glyph}

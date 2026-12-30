@@ -35,7 +35,7 @@ export default async function MePage({ searchParams }: { searchParams: SP }) {
   const posts = (data ?? []) as (PostListItem & { is_hidden: boolean })[]
 
   return (
-    <div className="space-y-2 md:space-y-4 md:px-4 md:pt-4">
+    <div className="page-wide space-y-2 md:space-y-4 md:px-4 md:pt-4 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-x-5 lg:gap-y-4 lg:space-y-0">
       <section className="flex items-center gap-4 bg-white px-4 py-5 md:rounded-xl md:border md:border-line">
         <Avatar name={profile?.name ?? '用户'} url={profile?.avatar_url ?? null} size={56} />
         <div className="min-w-0 flex-1">
@@ -52,7 +52,7 @@ export default async function MePage({ searchParams }: { searchParams: SP }) {
         </Link>
       )}
 
-      <section className="bg-white md:overflow-hidden md:rounded-xl md:border md:border-line">
+      <section className="bg-white md:overflow-hidden md:rounded-xl md:border md:border-line lg:col-start-2 lg:row-span-5 lg:row-start-1">
         <div className="flex items-center gap-5 border-b border-line px-4">
           <TabLink href="/me" active={tab === 'active'}>我发布的</TabLink>
           <TabLink href="/me?tab=done" active={tab === 'done'}>已完成</TabLink>
@@ -75,7 +75,7 @@ export default async function MePage({ searchParams }: { searchParams: SP }) {
       <div className="px-4 py-2 md:px-0">
         <SignOutButton />
       </div>
-      <p className="pb-4 text-center text-xs text-mute">
+      <p className="pb-4 text-center text-xs text-mute lg:text-left">
         <Link href="/terms" className="underline">服务条款</Link>
         <span className="mx-2">|</span>
         <Link href="/privacy" className="underline">隐私政策</Link>

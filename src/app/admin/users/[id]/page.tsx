@@ -64,7 +64,7 @@ export default async function AdminUserPage({ params, searchParams }: { params: 
   const isWechat = !displayEmail(user.email) && !!user.email
 
   return (
-    <div className="space-y-2 md:space-y-4 md:px-4 md:pt-4">
+    <div className="page-wide space-y-2 md:space-y-4 md:px-4 md:pt-4">
       <Link href="/admin?tab=users" className="block px-4 pt-3 text-sm text-mute md:px-0 md:pt-0">
         ‹ 返回用户列表
       </Link>

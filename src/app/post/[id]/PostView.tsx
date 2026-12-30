@@ -40,7 +40,9 @@ export default function PostView({ bundle }: { bundle: Bundle }) {
     .filter((x) => x.value)
 
   return (
-    <article className="md:px-4 md:pt-4">
+    // 电脑宽屏：左边帖子正文和评论，右边"更多同类信息"；手机上上下排列
+    <div className="page-wide md:px-4 md:pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-5">
+    <article className="min-w-0">
       <ViewPing id={post.id} />
       <WechatShareImage src={cdnImg(post.images[0]?.url) ?? (cat ? `/og/${post.category}.png` : '/og.png')} />
 
@@ -56,7 +58,11 @@ export default function PostView({ bundle }: { bundle: Bundle }) {
       {/* 图文新闻的图片在文章里，不在顶部重复显示 */}
       {post.images.length > 0 && !richHtml && <Gallery images={post.images} />}
 
-      <div className="relative bg-white px-4 py-4 md:rounded-b-xl md:border md:border-t-0 md:border-line">
+      <div
+        className={`relative bg-white px-4 py-4 md:border md:border-line ${
+          post.images.length > 0 && !richHtml ? 'md:rounded-b-xl md:border-t-0' : 'md:rounded-xl'
+        }`}
+      >
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link href={`/c/${post.category}`} className="rounded px-1.5 py-0.5 text-white" style={{ background: cat?.color ?? '#8a93a0' }}>
             {cat?.name ?? '其他'}
@@ -133,11 +139,14 @@ export default function PostView({ bundle }: { bundle: Bundle }) {
       </div>
 
       <Comments postId={post.id} />
+    </article>
 
       {/* 同板块的其他信息：单独加载，不拖慢帖子本身的显示 */}
-      <Suspense fallback={null}>
-        <RelatedPosts postId={post.id} category={post.category} city={post.city} />
-      </Suspense>
-    </article>
+      <aside className="min-w-0 lg:sticky lg:top-[72px]">
+        <Suspense fallback={null}>
+          <RelatedPosts postId={post.id} category={post.category} city={post.city} />
+        </Suspense>
+      </aside>
+    </div>
   )
 }
