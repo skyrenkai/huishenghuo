@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Feed from '@/components/Feed'
 import WechatShareImage from '@/components/WechatShareImage'
+import { CATEGORY_SEO } from '@/lib/seo'
 import OldLinkRedirect from './OldLinkRedirect'
 import { fetchFeed } from '@/lib/feed'
 import { getSelectedCity } from '@/lib/session'
@@ -26,11 +27,21 @@ const dec = (x: string) => {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { cat } = await params
+  const { cat, f = [] } = await params
   const c = getCategory(cat)
+  if (!c) return { title: '分类' }
+  const seo = CATEGORY_SEO[c.code]
+  const rawSub = f[0] ? dec(f[0]) : ''
+  const sub = rawSub !== 'all' && c.subs.includes(rawSub) ? rawSub : ''
+  const title = sub ? `达拉斯${sub}｜${c.name}` : seo?.title ?? c.name
+  const description = sub ? `达拉斯（DFW）华人${c.name}：${sub}信息，免费发布，每天更新。` : seo?.description
+  // 排序、翻页的页面不单独收录，规范网址指向不带排序翻页的那一页
   return {
-    title: c ? c.name : '分类',
-    openGraph: c ? { title: `${c.name} - 惠生活`, images: [{ url: `/og/${c.code}.png`, width: 1200, height: 630 }] } : undefined,
+    title,
+    description,
+    alternates: { canonical: catHref(c.code, { sub }) },
+    robots: f.length > 1 ? { index: false, follow: true } : undefined,
+    openGraph: { title: `${title} - 惠生活`, description, images: [{ url: `/og/${c.code}.png`, width: 1200, height: 630 }] },
   }
 }
 

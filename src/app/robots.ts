@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { SITE } from '@/lib/seo'
 
 // 搜索引擎（Google、Bing 等）照常收录；
 // 拦住只抓内容、不带来访客的 AI 爬虫和大量抓取的爬虫，节省服务器运算额度。
@@ -40,5 +41,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin', '/me', '/search', '/api/', '/login', '/register', '/reset-password', '/auth/', '/post/new', '/post/*/private', '/promo/'],
       },
     ],
+    sitemap: `${SITE}/sitemap.xml`,
+    host: SITE,
   }
 }

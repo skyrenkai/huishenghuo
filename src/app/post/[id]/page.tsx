@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
 import { createPublicClient } from '@/lib/supabase/public'
-import { getCategory, cityName } from '@/lib/categories'
+import { getCategory } from '@/lib/categories'
 import { formatPrice } from '@/lib/format'
 import type { Post, PostContact } from '@/lib/types'
 import PostView, { type Bundle } from './PostView'
@@ -39,11 +39,15 @@ const getPost = cache(async (id: number) => (Number.isFinite(id) ? getPublicPost
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const post = (await getPost(Number((await params).id)))?.post
   if (!post) return { title: '信息', robots: { index: false } }
-  const desc = [formatPrice(post.price), cityName(post.city), post.body.slice(0, 80)].filter(Boolean).join(' ')
+  const cat = getCategory(post.category)
+  const body = post.body.replace(/\s+/g, ' ').trim().slice(0, 100)
+  const desc = [formatPrice(post.price), `达拉斯${cat?.name ?? ''}`, post.subcategory, body].filter(Boolean).join(' · ')
   const image = cdnImg(post.images?.[0]?.url)
   return {
-    title: post.title,
+    // 搜索结果里显示"标题｜达拉斯房屋租售"，带上大家会搜的词
+    title: cat ? `${post.title}｜达拉斯${cat.name}` : post.title,
     description: desc,
+    alternates: { canonical: `/post/${post.id}` },
     openGraph: {
       title: post.title,
       description: desc,
