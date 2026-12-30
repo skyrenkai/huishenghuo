@@ -10,12 +10,12 @@ export const GOOGLE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICAT
 // 各板块在搜索结果里显示的标题和简介：写上大家实际会搜的词（达拉斯、DFW、找工作、租房……）
 export const CATEGORY_SEO: Record<string, { title: string; description: string }> = {
   house: {
-    title: '达拉斯租房买房｜DFW华人房屋出租出售',
+    title: '达拉斯租房｜达拉斯买房 · DFW华人房屋出租出售',
     description: '达拉斯（DFW）华人租房、合租、房屋出租出售信息：Plano、Frisco、Richardson、Carrollton、Irving 等地房源，免费发布，联系方式直接看。',
   },
   job: {
-    title: '达拉斯找工作｜DFW华人招聘求职',
-    description: '达拉斯（DFW）华人招聘求职信息：餐馆、仓库、办公室、家政、美甲按摩等工作，每天更新，免费发布招聘。',
+    title: '达拉斯招聘｜达拉斯找工作 · DFW华人招聘求职',
+    description: '达拉斯招聘、找工作信息，DFW 华人招聘求职：餐馆、仓库、办公室、家政、美甲按摩等工作，每天更新，免费发布招聘。',
   },
   used: {
     title: '达拉斯二手买卖｜DFW华人二手闲置',
