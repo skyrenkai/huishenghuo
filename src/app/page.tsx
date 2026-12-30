@@ -3,7 +3,8 @@ import BannerCarousel from '@/components/BannerCarousel'
 import HomeSections from '@/components/home/HomeSections'
 import WechatShareImage from '@/components/WechatShareImage'
 import { getSelectedCity } from '@/lib/session'
-import { getHomeData, SECTIONS, type HomeData } from '@/lib/home'
+import { getHomeData, getWeeklyDeal, SECTIONS, type HomeData, type WeeklyDeal } from '@/lib/home'
+import WeeklyDealCard from '@/components/home/WeeklyDealCard'
 
 // 首页整页缓存 60 秒，访客直接从 CDN 拿；发帖、管理员操作后马上刷新
 export const revalidate = 60
@@ -21,6 +22,14 @@ export default async function HomePage() {
     data = { banners: [], sections: SECTIONS.map((code) => ({ code, posts: [] })) }
   }
 
+  // 超市特价卡片：查不到或出错就不显示，不影响首页其他部分
+  let deal: WeeklyDeal | null = null
+  try {
+    deal = await getWeeklyDeal(city ?? '')
+  } catch (e) {
+    console.error('weekly deal', e)
+  }
+
   const hasBanner = data.banners.length > 0
 
   return (
@@ -35,6 +44,7 @@ export default async function HomePage() {
         )}
         <CategoryGrid side={hasBanner} />
       </div>
+      {deal && <WeeklyDealCard deal={deal} />}
       <div className="mt-2 md:mt-4">
         <HomeSections sections={data.sections} />
       </div>

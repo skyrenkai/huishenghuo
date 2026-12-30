@@ -87,3 +87,35 @@ export const getHomeData = unstable_cache(
   ['home-v2'],
   { revalidate: LIST_CACHE_SECONDS, tags: ['posts', 'banners'] }
 )
+
+// 首页"本周超市特价"卡片：优惠信息板块里最新一条"超市特价"
+export type WeeklyDeal = { id: number; title: string; snippet: string; thumb: string | null; bumped_at: string }
+
+export const getWeeklyDeal = unstable_cache(
+  async (city: string): Promise<WeeklyDeal | null> => {
+    let q = createPublicClient()
+      .from('posts')
+      .select('id, title, body, images, bumped_at')
+      .eq('category', 'deal')
+      .eq('subcategory', '超市特价')
+      .eq('is_hidden', false)
+      .eq('is_approved', true)
+      .order('bumped_at', { ascending: false })
+      .limit(1)
+    if (city) q = q.eq('city', city)
+    const { data, error } = await q
+    if (error) throw new Error(error.message)
+    const p = data?.[0]
+    if (!p) return null
+    const imgs = (p.images ?? []) as { thumb?: string; url?: string }[]
+    return {
+      id: p.id,
+      title: p.title,
+      snippet: String(p.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
+      thumb: imgs[0]?.thumb ?? imgs[0]?.url ?? null,
+      bumped_at: p.bumped_at,
+    }
+  },
+  ['weekly-deal-v1'],
+  { revalidate: LIST_CACHE_SECONDS, tags: ['posts'] }
+)
