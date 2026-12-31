@@ -18,9 +18,9 @@ export type FeedQuery = {
 export type FeedResult = { posts: PostListItem[]; hasMore: boolean; error?: string }
 
 // 列表缓存多久（秒）。发帖、审核、置顶等操作后会立刻刷新，不用等这么久
-export const LIST_CACHE_SECONDS = 60
+export const LIST_CACHE_SECONDS = 300
 
-// 分类页、首页列表：所有访客看到的都一样，先查缓存，60 秒内不重复查数据库
+// 分类页、首页列表：所有访客看到的都一样，先查缓存，5 分钟内不重复查数据库
 // 查询出错时抛出异常，这样出错的结果不会被存进缓存
 const cachedFeed = unstable_cache(
   async (q: FeedQuery) => {

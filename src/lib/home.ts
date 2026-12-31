@@ -14,7 +14,7 @@ const countOf = (code: string) => SECTION_COUNT[code] ?? PER_SECTION
 
 export type HomeData = { banners: Banner[]; sections: { code: string; posts: PostListItem[] }[] }
 
-// 首页所有数据一起缓存：60 秒内所有访客共用一份，不重复查数据库。
+// 首页所有数据一起缓存：5 分钟内所有访客共用一份，不重复查数据库。
 // 缓存过期后，先给访客看旧的，同时在后台更新；数据库临时连不上时也能继续显示旧内容。
 export const getHomeData = unstable_cache(
   async (city: string): Promise<HomeData> => {

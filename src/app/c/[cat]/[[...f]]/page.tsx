@@ -12,8 +12,8 @@ import { getCategory, cityName, catHref } from '@/lib/categories'
 type Params = Promise<{ cat: string; f?: string[] }>
 
 // 板块页整页缓存：每种"小分类 / 排序 / 页码"组合第一次有人打开时生成，
-// 之后 60 秒内访客直接从 CDN 拿；发帖、审核、置顶后马上刷新。
-export const revalidate = 60
+// 之后 5 分钟内访客直接从 CDN 拿；发帖、审核、置顶后马上刷新。
+export const revalidate = 300
 export function generateStaticParams() {
   return []
 }

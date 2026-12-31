@@ -11,9 +11,9 @@ import PrivateRedirect from './PrivateRedirect'
 
 type Params = Promise<{ id: string }>
 
-// 帖子页整页缓存：第一次有人打开时生成，之后 60 秒内所有访客直接从 CDN 拿，
+// 帖子页整页缓存：第一次有人打开时生成，之后 1 小时内所有访客直接从 CDN 拿，
 // 不用 Vercel 服务器现场生成；作者修改、管理员操作后会马上刷新。
-export const revalidate = 60
+export const revalidate = 3600
 export function generateStaticParams() {
   return []
 }
@@ -31,7 +31,7 @@ const getPublicPost = unstable_cache(
     return { post: postRes.data as Post, contact: (contactRes.data as PostContact) ?? null }
   },
   ['post-v1'],
-  { revalidate: 60, tags: ['posts'] }
+  { revalidate: 3600, tags: ['posts'] }
 )
 
 const getPost = cache(async (id: number) => (Number.isFinite(id) ? getPublicPost(id) : null))
